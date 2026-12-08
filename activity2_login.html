@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity No. 2 — BookSphere Event Handling</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            background: #0a0e27;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* ══════════════════════════════════
+           ANIMATED STARFIELD BACKGROUND
+        ══════════════════════════════════ */
+        .bg-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-layer::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 120% 80% at 10% 10%, #1a1060 0%, transparent 55%),
+                radial-gradient(ellipse 90% 70% at 90% 90%, #0d1f4f 0%, transparent 55%),
+                radial-gradient(ellipse 70% 60% at 50% 50%, #0a0e27 0%, transparent 70%);
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: rgba(99, 102, 241, 0.2);
+            top: -100px; left: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 300px; height: 300px;
+            background: rgba(139, 92, 246, 0.18);
+            top: 30%; right: -80px;
+            animation-delay: -3s;
+        }
+
+        .orb-3 {
+            width: 350px; height: 350px;
+            background: rgba(59, 130, 246, 0.15);
+            bottom: -80px; left: 30%;
+            animation-delay: -5s;
+        }
+
+        .orb-4 {
+            width: 200px; height: 200px;
+            background: rgba(236, 72, 153, 0.12);
+            top: 60%; left: 10%;
+            animation-delay: -2s;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33%       { transform: translate(20px, -30px) scale(1.05); }
+            66%       { transform: translate(-15px, 20px) scale(0.95); }
+        }
+
+        /* Grid lines */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(99,102,241,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,102,241,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ══════════════════════════════════
+           PAGE WRAPPER
+        ══════════════════════════════════ */
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ══════════════════════════════════
+           TOP NAV
+        ══════════════════════════════════ */
+        .topnav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-icon-box {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+        }
+
+        .nav-icon-box .material-symbols-outlined { font-size: 20px; }
+
+        .nav-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .nav-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.4);
+            font-weight: 400;
+        }
+
+        .nav-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+            border: 1px solid rgba(99,102,241,0.35);
+            border-radius: 30px;
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #a5b4fc;
+        }
+
+        .nav-badge .material-symbols-outlined { font-size: 15px; }
+
+        /* ══════════════════════════════════
+           HERO SECTION
+        ══════════════════════════════════ */
+        .hero {
+            text-align: center;
+            padding: 48px 40px 36px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #a5b4fc;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .hero-tag .material-symbols-outlined { font-size: 14px; }
+
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.45);
+            font-weight: 400;
+            max-width: 460px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ══════════════════════════════════
+           OBJECTIVES & INSTRUCTIONS PANEL
+        ══════════════════════════════════ */
+        .guide-section {
+            margin: 0 40px 32px;
+        }
+
+        .guide-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .guide-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 28px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+        }
+
+        .guide-top:hover { background: rgba(255,255,255,0.03); }
+
+        .guide-top-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .guide-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.4);
+        }
+
+        .guide-icon .material-symbols-outlined { font-size: 20px; }
+
+        .guide-top-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #f1f5f9;
+        }
+
+        .guide-top-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.35);
+            margin-top: 1px;
+        }
+
+        .guide-chevron {
+            font-size: 22px;
+            color: rgba(255,255,255,0.3);
+            transition: transform 0.3s, color 0.2s;
+        }
+
+        .guide-chevron.open {
+            transform: rotate(180deg);
+            color: #818cf8;
+        }
+
+        .guide-inner {
+            display: none;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .guide-inner.open { display: block; }
+
+        /* Two-column layout */
+        .guide-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+
+        .guide-col-left {
+            padding: 28px;
+            border-right: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .guide-col-right {
+            padding: 28px;
+        }
+
+        .col-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .col-heading-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+
+        .col-heading span {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        /* Objectives */
+        .obj-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .obj-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .obj-item:hover {
+            background: rgba(99,102,241,0.08);
+            border-color: rgba(99,102,241,0.2);
+        }
+
+        .obj-num {
+            width: 24px; height: 24px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            color: #fff;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(99,102,241,0.4);
+        }
+
+        .obj-text {
+            font-size: 12.5px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.55;
+        }
+
+        .obj-text strong {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        /* Step cards */
+        .steps-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .step-card {
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        .step-card:hover {
+            background: rgba(99,102,241,0.08);
+            border-color: rgba(99,102,241,0.25);
+            transform: translateY(-2px);
+        }
+
+        .step-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+
+        .step-num-badge {
+            font-size: 9px;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: #fff;
+            letter-spacing: 0.6px;
+        }
+
+        .step-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .step-body {
+            font-size: 11px;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.6;
+        }
+
+        .step-body strong { color: rgba(255,255,255,0.7); }
+        .step-body code {
+            background: rgba(99,102,241,0.2);
+            color: #a5b4fc;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* ══════════════════════════════════
+           MAIN CONTENT
+        ══════════════════════════════════ */
+        .content-section {
+            margin: 0 40px 40px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* ══════════════════════════════════
+           LOGIN CARD
+        ══════════════════════════════════ */
+        #formContainer {
+            background: rgba(255,255,255,0.97);
+            border-radius: 24px;
+            padding: 34px 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+            border: 2px solid transparent;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            color: #1e293b;
+        }
+
+        #formContainer.container-highlight {
+            border-color: #8b5cf6;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 6px rgba(139,92,246,0.15);
+        }
+
+        .form-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 22px;
+        }
+
+        .form-logo {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #0f172a, #6366f1);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(99,102,241,0.35);
+        }
+
+        .form-logo .material-symbols-outlined { font-size: 26px; }
+
+        .form-title {
+            font-size: 19px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .form-subtitle {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        .form-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+            margin: 0 0 20px;
+        }
+
+        /* Mode toggle */
+        .mode-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-lbl .material-symbols-outlined { font-size: 13px; }
+
+        .mode-switcher {
+            display: flex;
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .mbtn {
+            flex: 1;
+            padding: 9px;
+            border: none;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #94a3b8;
+            transition: all 0.25s;
+            font-family: inherit;
+        }
+
+        .mbtn.on {
+            background: #fff;
+            color: #0f172a;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+        }
+
+        .mode-hint {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 18px;
+            padding: 8px 12px;
+            background: #f8faff;
+            border-radius: 9px;
+            border-left: 3px solid #6366f1;
+            line-height: 1.5;
+        }
+
+        /* Input fields */
+        .fg { margin-bottom: 16px; }
+
+        .flabel {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .fwrap { position: relative; }
+
+        .fwrap .material-symbols-outlined {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: #cbd5e1;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .fwrap input {
+            width: 100%;
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+            color: #0f172a;
+            background: #fafbff;
+            transition: all 0.22s;
+        }
+
+        .fwrap input:focus {
+            border-color: #6366f1;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.1);
+        }
+
+        .fhint {
+            display: none;
+            font-size: 11px;
+            color: #6366f1;
+            margin-top: 5px;
+            padding: 6px 10px;
+            background: rgba(99,102,241,0.07);
+            border-radius: 8px;
+        }
+
+        .fhint.show { display: block; }
+
+        #loginBtn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0f172a, #6366f1, #8b5cf6);
+            background-size: 200% 200%;
+            color: #fff;
+            border: none;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-family: inherit;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(99,102,241,0.45);
+            animation: gradShift 4s ease infinite;
+        }
+
+        @keyframes gradShift {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #loginBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99,102,241,0.55);
+        }
+
+        #loginBtn:active { transform: translateY(0); }
+        #loginBtn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+        .demo-pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 14px;
+            padding: 9px 14px;
+            background: #f8f9ff;
+            border: 1px dashed #c7d2fe;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .demo-pill .material-symbols-outlined { font-size: 14px; color: #6366f1; }
+        .demo-pill strong { color: #6366f1; font-weight: 700; }
+
+        /* ══════════════════════════════════
+           EVENT LOG PANEL
+        ══════════════════════════════════ */
+        .log-panel {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 24px;
+            padding: 22px;
+            min-height: 520px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .log-hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .log-hd-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .live {
+            width: 8px; height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(34,197,94,0.7);
+            animation: livePulse 1.5s ease infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        .log-hd h3 {
+            font-size: 12px;
+            font-weight: 700;
+            color: #818cf8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .log-chip {
+            font-size: 10px;
+            padding: 2px 9px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            color: #475569;
+        }
+
+        .clr-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            padding: 5px 13px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 9px;
+            color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .clr-btn .material-symbols-outlined { font-size: 14px; }
+        .clr-btn:hover { border-color: rgba(239,68,68,0.4); color: #f87171; }
+
+        .log-body {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .log-body::-webkit-scrollbar { width: 4px; }
+        .log-body::-webkit-scrollbar-track { background: transparent; }
+        .log-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+        .log-entry {
+            display: flex;
+            gap: 9px;
+            align-items: flex-start;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.5;
+            animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .le-i { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+        .le-t { flex: 1; }
+        .le-time { font-size: 10px; color: rgba(255,255,255,0.2); flex-shrink: 0; font-family: 'Consolas', monospace; }
+
+        .le-info    { background: rgba(59,130,246,0.12);  color: #93c5fd; border-left: 3px solid #3b82f6; }
+        .le-success { background: rgba(34,197,94,0.12);   color: #86efac; border-left: 3px solid #22c55e; }
+        .le-error   { background: rgba(239,68,68,0.12);   color: #fca5a5; border-left: 3px solid #ef4444; }
+        .le-warn    { background: rgba(245,158,11,0.12);  color: #fcd34d; border-left: 3px solid #f59e0b; }
+        .le-event   { background: rgba(168,85,247,0.12);  color: #d8b4fe; border-left: 3px solid #a855f7; }
+        .le-capture { background: rgba(20,184,166,0.12);  color: #5eead4; border-left: 3px solid #14b8a6; }
+        .le-bubble  { background: rgba(236,72,153,0.12);  color: #f9a8d4; border-left: 3px solid #ec4899; }
+
+        .le-t strong { font-weight: 700; }
+
+        .stag {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.06);
+            color: inherit;
+            margin-right: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            vertical-align: middle;
+        }
+
+        .empty-log {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            opacity: 0.25;
+        }
+
+        .empty-log .material-symbols-outlined { font-size: 44px; }
+        .empty-log p { font-size: 13px; font-weight: 600; }
+        .empty-log small { font-size: 11px; }
+
+        /* Legend */
+        .log-leg {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .leg-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            color: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 3px 10px;
+        }
+
+        .leg-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+        }
+
+        /* ══════════════════════════════════
+           STEP 1 — MESSAGE / NOTIFICATION AREA
+        ══════════════════════════════════ */
+        #msgArea {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.5;
+            align-items: flex-start;
+            gap: 9px;
+            animation: msgSlide 0.25s ease;
+        }
+
+        @keyframes msgSlide {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #msgArea.msg-error {
+            display: flex;
+            background: #fff1f2;
+            border: 1.5px solid #fecdd3;
+            color: #be123c;
+        }
+
+        #msgArea.msg-success {
+            display: flex;
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            color: #15803d;
+        }
+
+        #msgArea.msg-info {
+            display: flex;
+            background: #eff6ff;
+            border: 1.5px solid #bfdbfe;
+            color: #1d4ed8;
+        }
+
+        #msgArea.msg-validating {
+            display: flex;
+            background: #fefce8;
+            border: 1.5px solid #fde68a;
+            color: #92400e;
+        }
+
+        /* ══════════ RESPONSIVE ══════════ */
+        @media (max-width: 900px) {
+            .topnav, .hero, .guide-section, .content-section { padding-left: 20px; padding-right: 20px; }
+            .guide-section, .content-section { margin-left: 20px; margin-right: 20px; }
+            .content-grid { grid-template-columns: 1fr; }
+            .guide-cols { grid-template-columns: 1fr; }
+            .steps-wrap { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="bg-layer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="grid-overlay"></div>
+</div>
+
+<div class="page">
+
+    <!-- ══════ TOP NAV ══════ -->
+    <header class="topnav">
+        <div class="nav-left">
+            <div class="nav-icon-box">
+                <span class="material-symbols-outlined">menu_book</span>
+            </div>
+            <div>
+                <div class="nav-title">BookSphere</div>
+                <div class="nav-sub">Library Management System</div>
+            </div>
+        </div>
+        <div class="nav-badge">
+            <span class="material-symbols-outlined">assignment</span>
+            Activity No. 2 — Event Handling Concepts
+        </div>
+    </header>
+
+    <!-- ══════ HERO ══════ -->
+    <section class="hero">
+        <div class="hero-tag">
+            <span class="material-symbols-outlined">bolt</span>
+            Event-Driven Programming
+        </div>
+        <h1>
+            Login Page with<br>
+            <span class="gradient-text">Event Handling Concepts</span>
+        </h1>
+        <p class="hero-desc">
+            Explore how browsers handle events — from mouse clicks and keyboard input
+            to propagation phases and asynchronous validation.
+        </p>
+    </section>
+
+    <!-- ══════ OBJECTIVES & INSTRUCTIONS ══════ -->
+    <div class="guide-section">
+        <div class="guide-card">
+            <div class="guide-top" onclick="toggleGuide()">
+                <div class="guide-top-left">
+                    <div class="guide-icon">
+                        <span class="material-symbols-outlined">school</span>
+                    </div>
+                    <div>
+                        <div class="guide-top-title">Objectives &amp; Instructions</div>
+                        <div class="guide-top-sub">Click to expand — Activity No. 2 guide</div>
+                    </div>
+                </div>
+                <span class="material-symbols-outlined guide-chevron open" id="gChev">keyboard_arrow_down</span>
+            </div>
+
+            <div class="guide-inner open" id="gBody">
+                <div class="guide-cols">
+
+                    <!-- Objectives -->
+                    <div class="guide-col-left">
+                        <div class="col-heading">
+                            <div class="col-heading-dot" style="background:#6366f1;"></div>
+                            <span style="color:#818cf8;">Objectives</span>
+                        </div>
+                        <div class="obj-items">
+                            <div class="obj-item">
+                                <div class="obj-num">1</div>
+                                <div class="obj-text">Implement <strong>event sources, listeners, and handlers</strong> using login form controls.</div>
+                            </div>
+                            <div class="obj-item">
+                                <div class="obj-num">2</div>
+                                <div class="obj-text">Demonstrate <strong>event propagation</strong> using container vs element clicks.</div>
+                            </div>
+                            <div class="obj-item">
+                                <div class="obj-num">3</div>
+                                <div class="obj-text">Compare <strong>synchronous vs asynchronous</strong> validation.</div>
+                            </div>
+                            <div class="obj-item">
+                                <div class="obj-num">4</div>
+                                <div class="obj-text">Apply <strong>common event types</strong>: mouse click, keyboard input, and form submission.</div>
+                            </div>
+                            <div class="obj-item">
+                                <div class="obj-num">5</div>
+                                <div class="obj-text">Use an <strong>Observer / Notification Center</strong> to display login-related events.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="guide-col-right">
+                        <div class="col-heading">
+                            <div class="col-heading-dot" style="background:#a855f7;"></div>
+                            <span style="color:#c084fc;">Instructions</span>
+                        </div>
+                        <div class="steps-wrap">
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 1</span>
+                                    <span class="step-title">Setup Login Page</span>
+                                </div>
+                                <div class="step-body">Form with <strong>Username</strong>, <strong>Password</strong> (masked), <strong>Login button</strong>, and <strong>notification area</strong>.</div>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 2</span>
+                                    <span class="step-title">Event Source &amp; Listener</span>
+                                </div>
+                                <div class="step-body">Attach a <code>click</code> listener to the Login button. Handler validates input fields.</div>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 3</span>
+                                    <span class="step-title">Event Propagation</span>
+                                </div>
+                                <div class="step-body"><strong>Capturing</strong> fires before button; <strong>Bubbling</strong> fires after. Both logged.</div>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 4</span>
+                                    <span class="step-title">Sync vs Async</span>
+                                </div>
+                                <div class="step-body"><strong>Sync</strong>: busy-wait freezes UI 3s. <strong>Async</strong>: <code>setTimeout</code> stays responsive.</div>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 5</span>
+                                    <span class="step-title">Common Event Types</span>
+                                </div>
+                                <div class="step-body">Handle <code>click</code>, <code>keydown</code>, <code>focus</code>/<code>blur</code>, and form <code>submit</code>.</div>
+                            </div>
+                            <div class="step-card">
+                                <div class="step-head">
+                                    <span class="step-num-badge">STEP 6</span>
+                                    <span class="step-title">Observer / Pub-Sub</span>
+                                </div>
+                                <div class="step-body">Publish <code>login:attempt</code>, <code>login:success</code>, <code>login:failed</code> events.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════ MAIN CONTENT ══════ -->
+    <div class="content-section">
+        <div class="content-grid">
+
+            <!-- LOGIN FORM -->
+            <div id="formContainer">
+                <form id="loginForm" novalidate>
+                <div class="form-top">
+                    <div class="form-logo">
+                        <span class="material-symbols-outlined">menu_book</span>
+                    </div>
+                    <div>
+                        <div class="form-title">BookSphere</div>
+                        <div class="form-subtitle">Sign in to your account</div>
+                    </div>
+                </div>
+                <div class="form-line"></div>
+
+                <!-- ── STEP 4: Sync vs Async Mode Toggle ── -->
+                <div style="margin-bottom:18px;">
+                    <div class="mode-lbl">
+                        <span class="material-symbols-outlined">tune</span>
+                        Validation Mode — Step 4
+                    </div>
+                    <div class="mode-switcher">
+                        <button type="button" class="mbtn on" id="syncBtn" onclick="setMode('sync')">⏱ Synchronous</button>
+                        <button type="button" class="mbtn"    id="asyncBtn" onclick="setMode('async')">⚡ Asynchronous</button>
+                    </div>
+                    <div class="mode-hint" id="modeHint">Sync: UI will freeze for 3 seconds (blocking)</div>
+                </div>
+
+                <div class="fg">
+                    <label class="flabel">Username</label>
+                    <div class="fwrap">
+                        <span class="material-symbols-outlined">person</span>
+                        <input type="text" id="username" placeholder="e.g. admin" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="fg">
+                    <label class="flabel">Password</label>
+                    <div class="fwrap">
+                        <span class="material-symbols-outlined">lock</span>
+                        <input type="password" id="password" placeholder="Enter your password">
+                    </div>
+                    <p class="fhint" id="pwHint">🔒 Password must be at least 6 characters</p>
+                </div>
+
+                <button type="button" id="loginBtn">
+                    <span class="material-symbols-outlined" style="font-size:20px;">login</span>
+                    Login
+                </button>
+
+                <!-- ── STEP 1: Message / Notification Area ── -->
+                <div id="msgArea">
+                    <span id="msgIcon" style="font-size:17px; flex-shrink:0; margin-top:1px;"></span>
+                    <span id="msgText"></span>
+                </div>
+
+                <div class="demo-pill">
+                    <span class="material-symbols-outlined">key</span>
+                    Demo: <strong>admin</strong>&nbsp;/&nbsp;<strong>admin123</strong>
+                </div>
+                </form>
+            </div>
+
+            <!-- EVENT LOG -->
+            <div class="log-panel">
+                <div class="log-hd">
+                    <div class="log-hd-left">
+                        <div class="live"></div>
+                        <h3>Observer / Notification Center</h3>
+                        <span class="log-chip">Live Event Log</span>
+                    </div>
+                    <button class="clr-btn" onclick="clearLog()">
+                        <span class="material-symbols-outlined">delete_sweep</span> Clear
+                    </button>
+                </div>
+
+                <div class="log-body" id="logBody">
+                    <div class="empty-log" id="emptyLog">
+                        <span class="material-symbols-outlined">terminal</span>
+                        <p>No events yet</p>
+                        <small>Interact with the login form to start</small>
+                    </div>
+                </div>
+
+                <div class="log-leg">
+                    <div class="leg-chip"><div class="leg-dot" style="background:#3b82f6;"></div>Info</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#22c55e;"></div>Success</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#ef4444;"></div>Error</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#f59e0b;"></div>Warning</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#a855f7;"></div>Mouse Event</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#14b8a6;"></div>Capturing</div>
+                    <div class="leg-chip"><div class="leg-dot" style="background:#ec4899;"></div>Bubbling</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   STEP 6 — EVENT-DRIVEN DESIGN PATTERN: Observer / Notification Center
+   Implements a simple Pub/Sub system.
+   Events: login:attempt, login:success, login:failed
+════════════════════════════════════════════════════════════════════ */
+const NC = {
+    _s: {},
+    sub(event, callback) {
+        (this._s[event] = this._s[event] || []).push(callback);
+    },
+    pub(event, data) {
+        (this._s[event] || []).forEach(cb => cb(data));
+    }
+};
+
+/* Subscribe to login:attempt */
+NC.sub('login:attempt', ({ username }) =>
+    log('info', `<span class="stag">Step 6</span> Observer → <strong>login:attempt</strong> for <strong>${username}</strong>`)
+);
+
+/* Subscribe to login:success */
+NC.sub('login:success', ({ username }) => {
+    log('success', `<span class="stag">Step 6</span> Observer → <strong>login:success</strong> — Welcome <strong>${username}</strong>! ✅`);
+});
+
+/* Subscribe to login:failed */
+NC.sub('login:failed', ({ reason }) => {
+    log('error', `<span class="stag">Step 6</span> Observer → <strong>login:failed</strong> — ${reason}`);
+});
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 1 — SETUP: Message / Notification Area helper
+   Shows feedback directly inside the login form card.
+════════════════════════════════════════════════════════════════════ */
+function showMsg(type, icon, text) {
+    const area = document.getElementById('msgArea');
+    const iconEl = document.getElementById('msgIcon');
+    const textEl = document.getElementById('msgText');
+
+    // Remove all state classes first
+    area.className = '';
+    area.classList.add(`msg-${type}`);
+    iconEl.textContent = icon;
+    textEl.textContent = text;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+   SHARED UTILITY — Event Log Panel helper
+   Appends colored entries to the right-side live log panel.
+════════════════════════════════════════════════════════════════════ */
+function log(type, html) {
+    const body = document.getElementById('logBody');
+    document.getElementById('emptyLog')?.remove();
+    const icons = { info:'ℹ️', success:'✅', error:'❌', warn:'⚠️', event:'🖱️', capture:'🎯', bubble:'🫧' };
+    const time  = new Date().toLocaleTimeString('en-US', { hour12: false });
+    const el    = document.createElement('div');
+    el.className = `log-entry le-${type}`;
+    el.innerHTML = `<span class="le-i">${icons[type] || '•'}</span><span class="le-t">${html}</span><span class="le-time">${time}</span>`;
+    body.appendChild(el);
+    body.scrollTop = body.scrollHeight;
+}
+
+function clearLog() {
+    document.getElementById('logBody').innerHTML =
+        `<div class="empty-log" id="emptyLog">
+            <span class="material-symbols-outlined">terminal</span>
+            <p>No events yet</p><small>Interact with the login form to start</small>
+         </div>`;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 4 — SYNCHRONOUS vs ASYNCHRONOUS PROCESSING
+   Toggle between sync (UI-blocking) and async (non-blocking) modes.
+════════════════════════════════════════════════════════════════════ */
+let mode = 'sync';
+
+function setMode(m) {
+    mode = m;
+    document.getElementById('syncBtn').classList.toggle('on', m === 'sync');
+    document.getElementById('asyncBtn').classList.toggle('on', m === 'async');
+    document.getElementById('modeHint').textContent = m === 'sync'
+        ? 'Sync: UI will freeze for 3 seconds (blocking)'
+        : 'Async: form stays responsive (non-blocking)';
+    log('warn', `Mode switched → <strong>${m === 'sync' ? 'Synchronous (blocking)' : 'Asynchronous (non-blocking)'}</strong>`);
+}
+
+/* Sync: busy-wait loop that blocks the main thread */
+function syncHeavy() {
+    const end = Date.now() + 3000;
+    while (Date.now() < end) { /* intentionally blocking */ }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 2 — EVENT HANDLER: Validate credentials and trigger login flow
+   Called by both the click listener (Step 2) and Enter key (Step 5).
+════════════════════════════════════════════════════════════════════ */
+function doLogin() {
+    const u   = document.getElementById('username').value.trim();
+    const p   = document.getElementById('password').value.trim();
+    const btn = document.getElementById('loginBtn');
+
+    /* Publish every login attempt before validating its fields. */
+    NC.pub('login:attempt', { username: u || '(empty)' });
+
+    /* Step 2 — Handler: check if fields are empty */
+    if (!u || !p) {
+        const field = !u ? 'Username' : 'Password';
+        log('warn', `<span class="stag">Step 2</span> Handler → <strong>${field}</strong> is empty → showing error`);
+        showMsg('error', '❌', `${field} cannot be empty.`);
+        NC.pub('login:failed', { reason: `${field} cannot be empty.` });
+        return;
+    }
+
+    /* Step 2 — Handler: fields are filled → show "Validating credentials…" */
+    log('info', `<span class="stag">Step 2</span> Handler → fields filled → <strong>Validating credentials…</strong>`);
+    showMsg('info', '🔍', 'Validating credentials…');
+
+    /* Step 4 — Synchronous mode */
+    if (mode === 'sync') {
+        log('warn', '<span class="stag">Step 4</span> <strong>Synchronous</strong> — UI frozen for 3 seconds…');
+        showMsg('validating', '⏱️', 'Sync mode: UI is frozen for 3 seconds. Try typing — the form is unresponsive!');
+        btn.disabled = true;
+        syncHeavy();
+        btn.disabled = false;
+        finish(u, p);
+
+    /* Step 4 — Asynchronous mode */
+    } else {
+        log('info', '<span class="stag">Step 4</span> <strong>Asynchronous</strong> — validating in background…');
+        showMsg('validating', '⚡', 'Validating credentials in the background… You can still type while waiting!');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:19px;animation:spin 1s linear infinite;">progress_activity</span> Validating...';
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:20px;">login</span> Login';
+            finish(u, p);
+        }, 3000);
+    }
+}
+
+/* Check credentials and publish success/failed */
+function finish(u, p) {
+    if (u === 'admin' && p === 'admin123') {
+        NC.pub('login:success', { username: u });
+        showMsg('success', '✅', `Welcome, ${u}! Login successful.`);
+    } else {
+        NC.pub('login:failed', { reason: 'Invalid credentials. Please try again.' });
+        showMsg('error', '❌', 'Invalid credentials. Please try again.');
+    }
+}
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 2 — EVENT SOURCE & LISTENER
+   Login button = event source. Click = event. doLogin = handler.
+════════════════════════════════════════════════════════════════════ */
+const loginBtn  = document.getElementById('loginBtn');
+const loginForm = document.getElementById('loginForm');
+const formContainer = document.getElementById('formContainer');
+
+/* Step 2 & 5 — Mouse click event listener on the Login button */
+loginBtn.addEventListener('click', () => {
+    log('event', '<span class="stag">Step 2 &amp; 5</span> <strong>Mouse click</strong> on Login button → handler called');
+    doLogin();
+});
+
+/* Step 5 — Form event: prevent submission and validate the fields. */
+loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    log('event', '<span class="stag">Step 5</span> <strong>Form submit</strong> intercepted → validation handler called');
+    doLogin();
+});
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 5 — COMMON EVENT TYPES
+
+   a) Keyboard event: Enter key inside the password field triggers login
+   b) Focus event:   Show password hint when password field is focused
+   c) Blur event:    Hide password hint when focus leaves the field
+════════════════════════════════════════════════════════════════════ */
+const passwordInput = document.getElementById('password');
+
+/* a) Keyboard event */
+passwordInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        log('event', '<span class="stag">Step 5</span> <strong>Keyboard event</strong> — Enter key pressed → login triggered');
+        doLogin();
+    }
+});
+
+/* b) Focus event — password */
+passwordInput.addEventListener('focus', () => {
+    document.getElementById('pwHint').classList.add('show');
+    log('info', '<span class="stag">Step 5</span> <strong>Focus event</strong> on password field → hint shown');
+});
+
+/* c) Blur event — password */
+passwordInput.addEventListener('blur', () => {
+    document.getElementById('pwHint').classList.remove('show');
+    log('info', '<span class="stag">Step 5</span> <strong>Blur event</strong> on password field → hint hidden');
+});
+
+/* d) Focus / Blur events — username */
+const usernameInput = document.getElementById('username');
+
+usernameInput.addEventListener('focus', () => {
+    log('info', '<span class="stag">Step 5</span> <strong>Focus event</strong> on username field');
+});
+
+usernameInput.addEventListener('blur', () => {
+    log('info', '<span class="stag">Step 5</span> <strong>Blur event</strong> on username field');
+});
+
+/* e) Keyboard event — Enter key in username field triggers login */
+usernameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        log('event', '<span class="stag">Step 5</span> <strong>Keyboard event</strong> — Enter key in username field → login triggered');
+        doLogin();
+    }
+});
+
+
+/* ════════════════════════════════════════════════════════════════════
+   STEP 3 — EVENT PROPAGATION
+   Demonstrates both phases of event propagation:
+
+   CAPTURING (3rd arg = true):  Container fires BEFORE the button
+   BUBBLING  (3rd arg = false): Container fires AFTER  the button
+════════════════════════════════════════════════════════════════════ */
+
+/* Capturing phase — fires first */
+formContainer.addEventListener('click', (e) => {
+    if (e.target === loginBtn || loginBtn.contains(e.target)) {
+        log('capture', '<span class="stag">Step 3 — Capturing</span> Container caught click <strong>BEFORE</strong> button handler');
+        formContainer.classList.add('container-highlight');
+        setTimeout(() => formContainer.classList.remove('container-highlight'), 600);
+    }
+}, true /* useCapture = true */);
+
+/* Bubbling phase — fires after the button handler */
+formContainer.addEventListener('click', (e) => {
+    if (e.target === loginBtn || loginBtn.contains(e.target)) {
+        log('bubble', '<span class="stag">Step 3 — Bubbling</span> Click <strong>bubbled up</strong> to container <strong>AFTER</strong> button handler');
+    }
+} /* useCapture defaults to false */);
+
+
+/* ════════════════════════════════════════════════════════════════════
+   GUIDE TOGGLE & SPINNER UTILITY
+════════════════════════════════════════════════════════════════════ */
+function toggleGuide() {
+    document.getElementById('gBody').classList.toggle('open');
+    document.getElementById('gChev').classList.toggle('open');
+}
+
+/* Spinner keyframe for async button state */
+const spinStyle = document.createElement('style');
+spinStyle.textContent = '@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }';
+document.head.appendChild(spinStyle);
+</script>
+</body>
+</html>

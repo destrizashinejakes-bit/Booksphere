@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 1 - Setup the Login Page | BookSphere</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        /* ── Step label on top ── */
+        .step-label {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        /* ── Login Card ── */
+        .card {
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+            padding: 40px 36px;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        /* Brand */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            background: linear-gradient(135deg, #1a1a2e, #4e6ef2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .brand h2 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1a1a2e;
+            line-height: 1.1;
+        }
+
+        .brand span {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 28px;
+            margin-top: 4px;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Annotation badge next to label */
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .annotation {
+            font-size: 10px;
+            background: #e3f2fd;
+            color: #1565c0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: inherit;
+            background: #fafafa;
+        }
+
+        .form-group input:focus {
+            border-color: #4e6ef2;
+            box-shadow: 0 0 0 3px rgba(78,110,242,0.1);
+            background: #fff;
+        }
+
+        /* Login button */
+        #loginBtn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #1a1a2e, #4e6ef2);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 4px;
+            transition: opacity 0.2s;
+        }
+
+        #loginBtn:hover { opacity: 0.9; }
+
+        /* Notification / Message area */
+        #messageArea {
+            margin-top: 16px;
+            min-height: 40px;
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: pop 0.25s ease;
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(-5px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-info    { background: #e3f2fd; color: #1565c0; border-left: 4px solid #4e6ef2; }
+        .msg-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #4caf50; }
+        .msg-error   { background: #fdecea; color: #c62828; border-left: 4px solid #f44336; }
+
+        /* Annotation box below card */
+        .annot-box {
+            margin-top: 20px;
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+
+        .annot-box h4 {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .annot-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #444;
+        }
+
+        .annot-row:last-child { margin-bottom: 0; }
+
+        .annot-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4e6ef2;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="step-label">📋 Step 1 — Setup the Login Page</div>
+
+    <!-- LOGIN CARD -->
+    <div class="card">
+
+        <!-- Brand -->
+        <div class="brand">
+            <div class="brand-icon">📚</div>
+            <div>
+                <h2>BookSphere</h2>
+                <span>Management System</span>
+            </div>
+        </div>
+        <p class="subtitle">Sign in to your account</p>
+
+        <!-- Form -->
+        <form id="loginForm">
+
+            <!-- ① Username textbox -->
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="username">Username</label>
+                    <span class="annotation">① Username textbox</span>
+                </div>
+                <input
+                    type="text"
+                    id="username"
+                    placeholder="Enter your username"
+                    autocomplete="off"
+                >
+            </div>
+
+            <!-- ② Password textbox (masked input) -->
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="password">Password</label>
+                    <span class="annotation">② Password (masked)</span>
+                </div>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                >
+            </div>
+
+            <!-- ③ Login button -->
+            <button type="submit" id="loginBtn">
+                🔐 Login
+            </button>
+
+        </form>
+
+        <!-- ④ Message / Notification Area -->
+        <div id="messageArea">
+            <!-- messages will appear here -->
+        </div>
+
+    </div>
+
+    <!-- Annotations summary -->
+    <div class="annot-box">
+        <h4>Step 1 Elements</h4>
+        <div class="annot-row">
+            <div class="annot-dot">①</div>
+            <div><strong>Username</strong> — text input field (<code>type="text"</code>)</div>
+        </div>
+        <div class="annot-row">
+            <div class="annot-dot">②</div>
+            <div><strong>Password</strong> — masked input (<code>type="password"</code>) — characters are hidden</div>
+        </div>
+        <div class="annot-row">
+            <div class="annot-dot">③</div>
+            <div><strong>Login button</strong> — triggers form submission</div>
+        </div>
+        <div class="annot-row">
+            <div class="annot-dot">④</div>
+            <div><strong>Message/Notification area</strong> — shows success or error feedback below the form</div>
+        </div>
+    </div>
+
+    <script>
+        // Simple demo for Step 1 — just shows the message area working
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const area     = document.getElementById('messageArea');
+
+            area.innerHTML = '';
+            const msg = document.createElement('div');
+            msg.className = 'msg';
+
+            if (!username || !password) {
+                msg.className += ' msg-error';
+                msg.innerHTML = '❌ Please fill in all fields.';
+            } else {
+                msg.className += ' msg-info';
+                msg.innerHTML = '🔍 Validating credentials...';
+            }
+
+            area.appendChild(msg);
+        });
+    </script>
+
+</body>
+</html>
